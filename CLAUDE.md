@@ -1,10 +1,15 @@
 # CLAUDE.md — dotfiles-Alpine
 
-Project memory for Claude Code, auto-loaded every session. For the shared Core
-rules (the load order, the "is it Core?" test, the manifest contract) see
-dotfiles-core's [`README.md`](https://github.com/dotgibson/dotfiles-core/blob/main/README.md) and
-[`CONTRIBUTING.md`](https://github.com/dotgibson/dotfiles-core/blob/main/CONTRIBUTING.md) — upstream, not in `core/`, which
-vendors only what a machine actually runs.
+Project memory for Claude Code, auto-loaded every session. The rules every dotgibson
+repo shares (the system and its layers, `core/` being read-only, the `make` vocabulary,
+no tooling attribution, commit conventions) are vendored from Core and pulled in here:
+
+@core/CLAUDE.fleet.md
+
+This file says only what is true of this repo. For the Core rules that are not fleet-wide
+(the load order, the manifest contract) see dotfiles-core's
+[`README.md`](https://github.com/dotgibson/dotfiles-core/blob/main/README.md) and
+[`CONTRIBUTING.md`](https://github.com/dotgibson/dotfiles-core/blob/main/CONTRIBUTING.md).
 
 ## What this repo is
 
@@ -13,17 +18,7 @@ model (Core → OS-native → Role). Stamped from the Fedora template (see `core
 
 ## The rule that bites
 
-`core/` is a **vendored copy of [dotfiles-core](https://github.com/dotgibson/dotfiles-core)** — it
-is *not* editable here. Anything you change under `core/` is overwritten on the
-next sync. To change shared Core config, edit it **in dotfiles-core**, run
-`make audit` there, then `make sync` to fan it out to every OS repo.
-
-The sync is a **pinned fetch plus `git read-tree --prefix=core/`**, with `core.lock`
-recording the commit — **not** `git subtree` (dotgibson/dotfiles-core#587). That distinction
-has teeth: `git subtree pull` moves `core/` without moving `core.lock`, and `core-integrity`
-then reports the tree as **TAMPERED**. There is no local fix, because `core.lock` is written
-by `sync-core.sh` in the same commit as the vendor — re-run the fan-out instead.
-`core/VENDORING.md` has the mechanism.
+`core/` is vendored Core and read-only here: fix it upstream (see the fleet rules above).
 
 What belongs **here** is only the OS-native layer: the `apk` package list, clipboard + paths, and the bootstrap.
 
