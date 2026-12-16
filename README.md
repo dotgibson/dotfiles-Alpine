@@ -15,6 +15,14 @@
 
 </nobr></div>
 
+> [!NOTE]
+> **Community-maintained.** This repo still gets every Core release, and its CI still
+> runs, but new tools and features land first on the three fully maintained OS repos:
+> [dotfiles-MacBook](https://github.com/dotgibson/dotfiles-MacBook),
+> [dotfiles-Windows](https://github.com/dotgibson/dotfiles-Windows) and
+> [dotfiles-Debian](https://github.com/dotgibson/dotfiles-Debian). Issues and pull
+> requests are welcome; fixes here are best-effort.
+
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
