@@ -26,3 +26,5 @@ dbus-x11          # dbus-run-session helpers for the login
 elogind           # logind for suspend, restart and power off
 xrdp              # RDP server
 xorgxrdp          # its Xorg driver
+xorg-server       # the X server it runs: xorgxrdp does not pull it in
+openssl           # xrdp's TLS certificate
