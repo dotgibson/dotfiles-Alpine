@@ -579,6 +579,20 @@ _boot_tmp_cleanup() {
   return 0
 }
 
+# ── the desktop (--desktop) ───────────────────────────────────────────────────
+# Declaring this is what turns Core's --desktop on: the packages here, then Core installs the
+# bar's font, enables xrdp and links the configs (core/linux-desktop/README.md).
+# shellcheck disable=SC2329
+bootstrap_desktop() {
+  blib_say "desktop packages (from install/desktop-packages.txt)"
+  local -a pkgs=()
+  blib_read_pkgs_into pkgs "$DOTFILES/install/desktop-packages.txt" || {
+    blib_note_fail "desktop: install/desktop-packages.txt is not readable — no desktop packages installed"
+    return 0
+  }
+  apk_install "${pkgs[@]}"
+}
+
 # ── the apk phase (full runs only; the driver runs it under the sudo keepalive) ─
 # The keepalive is a no-op for doas (no refreshable timestamp) and for root — this
 # box's normal case.

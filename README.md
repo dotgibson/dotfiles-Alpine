@@ -134,6 +134,7 @@ symlinks Core + the Alpine layer into place.
 
 Flags: `--dry-run` (preview every link, change nothing), `--links-only` (re-link
 without touching `apk`), `--only` / `--skip` (limit to some Core module groups),
+`--desktop` (also install the i3 desktop, reached over RDP),
 `--strict` (exit 1 if any best-effort install did not complete — they are listed
 either way).
 `DOTFILES_MISE_INSTALL=1 ./bootstrap.sh` also installs the **lean** mise runtime set
