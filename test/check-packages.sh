@@ -207,19 +207,22 @@ fi
 # the copy can drift the moment someone bumps one and not the other — and a stale floor
 # is worse than no floor, because it reads as verified. Assert the two agree, in the same
 # spirit as check-root-probe.sh: a duplicated fact is only safe if something checks it.
-declare -A FLOOR_SOURCE=([tree-sitter-cli]=TREESITTER_FLOOR [neovim]=NEOVIM_FLOOR)
-for p in "${!FLOOR_SOURCE[@]}"; do
-  var="${FLOOR_SOURCE[$p]}"
-  want="$(sed -n "s/^${var}=\"\([^\"]*\)\".*/\1/p" bootstrap.sh | head -1)"
-  have="${PKG_MIN[$p]:-}"
-  [[ -n "$want" ]] || { bad "bootstrap.sh no longer defines $var — this gate's floor for $p is unanchored"; exit 1; }
-  [[ -n "$have" ]] || { bad "install/packages.txt dropped the '# min:' on $p, but bootstrap.sh still sets $var=$want"; exit 1; }
-  [[ "$have" == "$want" ]] || {
-    bad "floor disagreement on $p: install/packages.txt says min:$have, bootstrap.sh says $var=$want"
-    bad "One of the two was bumped without the other. They must match."
-    exit 1
-  }
-done
+# Only the main list carries them; install/desktop-packages.txt declares no floors.
+if [[ "$manifest" == install/packages.txt ]]; then
+  declare -A FLOOR_SOURCE=([tree-sitter-cli]=TREESITTER_FLOOR [neovim]=NEOVIM_FLOOR)
+  for p in "${!FLOOR_SOURCE[@]}"; do
+    var="${FLOOR_SOURCE[$p]}"
+    want="$(sed -n "s/^${var}=\"\([^\"]*\)\".*/\1/p" bootstrap.sh | head -1)"
+    have="${PKG_MIN[$p]:-}"
+    [[ -n "$want" ]] || { bad "bootstrap.sh no longer defines $var — this gate's floor for $p is unanchored"; exit 1; }
+    [[ -n "$have" ]] || { bad "install/packages.txt dropped the '# min:' on $p, but bootstrap.sh still sets $var=$want"; exit 1; }
+    [[ "$have" == "$want" ]] || {
+      bad "floor disagreement on $p: install/packages.txt says min:$have, bootstrap.sh says $var=$want"
+      bad "One of the two was bumped without the other. They must match."
+      exit 1
+    }
+  done
+fi
 
 # apk resolves against the cached index; a box that never ran `apk update` has none.
 if [[ -z "$(ls -A /var/cache/apk 2>/dev/null)" && ! -s /lib/apk/db/installed ]]; then
