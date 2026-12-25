@@ -153,15 +153,20 @@ if blib_is_wsl; then IS_WSL=1; fi
 
 # ── resilient install: apk fails the whole transaction on one unknown package.
 # Bulk first, then per-package so a missing name is skipped, not fatal. ──────────
-apk_install() {
+apk_install() { # [--upgrade] <pkg>…
+  local -a up=()
+  if [[ "${1:-}" == --upgrade ]]; then
+    up=(--upgrade)
+    shift
+  fi
   local -a pkgs=("$@")
   # shellcheck disable=SC2086  # $SU is a single token (doas/sudo) or empty (root)
-  if $SU apk add "${pkgs[@]}"; then return 0; fi
+  if $SU apk add ${up[@]+"${up[@]}"} "${pkgs[@]}"; then return 0; fi
   blib_say "bulk install hit a snag — retrying package-by-package"
   local p
   for p in "${pkgs[@]}"; do
     # shellcheck disable=SC2086  # see above
-    $SU apk add "$p" || blib_note_fail "package '$p' — unavailable on this box? check: apk search $p"
+    $SU apk add ${up[@]+"${up[@]}"} "$p" || blib_note_fail "package '$p' — unavailable on this box? check: apk search $p"
   done
 }
 
@@ -577,6 +582,22 @@ _boot_tmp_cleanup() {
     _BOOT_TMP="" # once only: the EXIT trap calls this again after bootstrap_closing
   fi
   return 0
+}
+
+# ── the desktop (--desktop) ───────────────────────────────────────────────────
+# Declaring this is what turns Core's --desktop on: the packages here, then Core installs the
+# bar's font, enables xrdp and links the configs (core/linux-desktop/README.md).
+# shellcheck disable=SC2329
+bootstrap_desktop() {
+  blib_say "desktop packages (from install/desktop-packages.txt)"
+  local -a pkgs=()
+  blib_read_pkgs_into pkgs "$DOTFILES/install/desktop-packages.txt" || {
+    blib_note_fail "desktop: install/desktop-packages.txt is not readable — no desktop packages installed"
+    return 0
+  }
+  # --upgrade takes their installed dependencies along. Without it, on a box that is behind,
+  # apk adds a new dbus on top of the old dbus-libs and expat, and the daemon cannot start.
+  apk_install --upgrade "${pkgs[@]}"
 }
 
 # ── the apk phase (full runs only; the driver runs it under the sudo keepalive) ─

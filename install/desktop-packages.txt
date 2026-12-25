@@ -1,0 +1,32 @@
+# install/desktop-packages.txt — the opt-in desktop (`./bootstrap.sh --desktop`).
+#
+# i3, the three-island bar and a translucent terminal, reached over RDP. The configs, the
+# font and the services are Core's (core/linux-desktop/README.md); only the names are here.
+# xss-lock is not packaged here: the menu's lock item runs i3lock directly.
+
+i3wm              # tiling window manager
+i3lock            # the lock item in the power menu
+polybar           # the bar
+picom             # translucency and rounded corners, no GPU needed
+alacritty         # terminal
+rofi              # app launcher on alt-/
+xfce4-panel       # the menu bar that appears at the top edge
+xdotool           # shows and hides it with the pointer
+feh               # wallpaper
+fontconfig        # fc-list, fc-cache: the bar registers its own cap font
+procps-ng         # pgrep -u: busybox pgrep has no -u
+xrdb              # DPI setting
+xsetroot          # solid background
+xrandr            # resize
+xev               # reruns the layout on a resize
+xdpyinfo          # screen size
+xprop             # the front-app label
+mesa-utils        # glxinfo: picks the GPU or software look
+mesa-dri-gallium  # software OpenGL for Alacritty
+dbus              # system bus
+dbus-x11          # dbus-run-session helpers for the login
+elogind           # logind for suspend, restart and power off
+xrdp              # RDP server
+xorgxrdp          # its Xorg driver
+xorg-server       # the X server it runs: xorgxrdp does not pull it in
+openssl           # xrdp's TLS certificate
