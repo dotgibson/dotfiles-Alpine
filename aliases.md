@@ -36,7 +36,7 @@ resolved per invocation.
 | ---------- | ------------------------------------- | -------------------- |
 | `pbcopy`   | `clip`                                | clip available       |
 | `pbpaste`  | `clip-paste`                          | clip-paste available |
-| `dotsync`  | `cd ~/dotfiles-Alpine`                | always               |
+| `dotsync`  | `cd` to this checkout                 | always               |
 | `opsignin` | `eval "$(op signin)"`                 | 1Password CLI        |
 | `localip`  | `ip -brief -4 addr show scope global` | always               |
 | `open`     | `explorer.exe`                        | WSL2                 |

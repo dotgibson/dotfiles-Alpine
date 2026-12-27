@@ -35,7 +35,14 @@ command -v clip-paste >/dev/null && alias pbpaste='clip-paste'
 # dotfiles-core#449) — the lint gate fails an OS layer that grows its own copy back.
 
 # ── conveniences ──────────────────────────────────────────────────────────────
-alias dotsync='cd "$HOME/dotfiles-Alpine"'
+# This checkout, wherever it was cloned: the layer is sourced through a symlink into the repo.
+_alpine_repo="${${(%):-%N}:A:h:h}"
+if [[ -d "$_alpine_repo/os" && -f "$_alpine_repo/bootstrap.sh" ]]; then
+  alias dotsync="cd ${(q)_alpine_repo}"
+else
+  alias dotsync='cd "$HOME/dotfiles-Alpine"'   # fallback: the documented clone path
+fi
+unset _alpine_repo
 command -v op >/dev/null 2>&1 && alias opsignin='eval "$(op signin)"'
 alias localip='ip -brief -4 addr show scope global'
 
