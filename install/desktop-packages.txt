@@ -14,6 +14,7 @@ xfce4-panel       # the menu bar that appears at the top edge
 xdotool           # shows and hides it with the pointer
 feh               # wallpaper
 fontconfig        # fc-list, fc-cache: the bar registers its own cap font
+font-dejavu       # fallback for ❖ and ✘ in the prompt: the Nerd Font lacks both
 procps-ng         # pgrep -u: busybox pgrep has no -u
 xrdb              # DPI setting
 xsetroot          # solid background
