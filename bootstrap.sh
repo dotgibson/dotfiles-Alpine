@@ -4,6 +4,8 @@
 # Provision an Alpine box (bare-metal / VM / container / WSL) and wire dotfiles.
 # Idempotent. OS-NATIVE layer; Core (zsh/tmux/nvim/git) is vendored under core/.
 # Alpine is the outlier: musl libc, doas (not sudo), ash default shell, OpenRC.
+# Nura (postmarketOS until 26.12) is Alpine underneath and is accepted too: it starts with
+# sudo rather than doas, and some of its images boot systemd.
 #
 # SHAPE (dotgibson/dotfiles-core#976): this file DECLARES what it is and DEFINES the
 # hooks that are Alpine's, then hands over to Core's bootstrap driver, blib_main — the
@@ -141,15 +143,23 @@ source "$DOTFILES/core/lib/bootstrap-lib.sh"
 # ── guard: the Alpine check ───────────────────────────────────────────────────
 # shellcheck disable=SC2329
 bootstrap_guard() {
-  # ── sanity: confirm we're on Alpine ────────────────────────────────────────────
-  if ! grep -qiE '^ID=alpine' /etc/os-release 2>/dev/null; then
-    echo "This bootstrap targets Alpine Linux (expects ID=alpine in /etc/os-release)." >&2
+  # ── sanity: confirm we're on Alpine, or on something that says it is built from it ──
+  # postmarketOS renamed itself Nura in 26.12 (ID=postmarketos became ID=nura) and kept
+  # ID_LIKE="alpine" through it, so the family line is what to read, not each name.
+  if ! grep -qiE '^(ID|ID_LIKE)=["'\'']?([^"'\'']* )?alpine( |["'\'']|$)' "${BOOTSTRAP_OS_RELEASE:-/etc/os-release}" 2>/dev/null; then
+    echo "This bootstrap targets Alpine Linux and systems built from it, such as Nura (postmarketOS)." >&2
+    echo "It expects ID=alpine, or alpine in ID_LIKE, in /etc/os-release." >&2
     exit 1
   fi
 }
 
 IS_WSL=0
 if blib_is_wsl; then IS_WSL=1; fi
+
+# Alpine itself is always OpenRC. Some Nura images boot systemd, which has user timers
+# and no crond. The override is test/check-flavors.sh's seam.
+IS_SYSTEMD=0
+if [[ -d "${BOOTSTRAP_SYSTEMD_MARKER:-/run/systemd/system}" ]]; then IS_SYSTEMD=1; fi
 
 # ── resilient install: apk fails the whole transaction on one unknown package.
 # Bulk first, then per-package so a missing name is skipped, not fatal. ──────────
@@ -887,6 +897,17 @@ bootstrap_provision() {
       printf '%s\n' "$rendered" | $SU tee /etc/wsl.conf >/dev/null
       blib_ok "wsl.conf written — run 'wsl.exe --shutdown' from Windows, then reopen"
     fi
+  fi
+}
+
+# ── after the OS layer is linked, before the managed ~/.zshrc ─────────────────
+# shellcheck disable=SC2329
+bootstrap_wire_pre_loader() {
+  # blib_link_os_layer has just linked the OpenRC declaration, which schedules the daily job
+  # with cron. A systemd box has timers instead, so relink the declaration that asks for one.
+  # Only with the zsh group, like the link it replaces.
+  if ((IS_SYSTEMD)) && blib_want zsh; then
+    blib_link "$DOTFILES/os/alpine.systemd.capabilities" "$CONFIG/zsh/os.capabilities"
   fi
 }
 

@@ -1,0 +1,68 @@
+# A real install on Nura (postmarketOS until 26.12), which is Alpine underneath but signs
+# itself differently, starts with sudo instead of doas, and on some images boots systemd.
+# test/check-flavors.sh covers the same choices without installing anything.
+name: nura
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+  schedule:
+    - cron: '17 10 * * 1' # Mondays: a package renamed or dropped since the last change
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nura-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: install (${{ matrix.init }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        init: [openrc, systemd]
+    env:
+      INIT: ${{ matrix.init }}
+      RELEASE: v26.12 # Nura's release, and the Alpine branch it follows
+      ALPINE: v3.25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build a Nura system
+        run: |
+          docker run --name build --privileged -v "$PWD:/repo:ro" \
+            alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e \
+            sh /repo/test/nura/rootfs.sh "$RELEASE" "$ALPINE" "$INIT" /nura
+          mkdir /tmp/nura
+          docker export build | sudo tar -x -C /tmp/nura nura
+          sudo tar -C /tmp/nura/nura -c . | docker import - nura
+
+      - name: Start it
+        run: |
+          init=(sleep infinity)
+          [ "$INIT" = openrc ] || init=(/usr/lib/systemd/systemd)
+          docker run -d --name nura --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            --tmpfs /run --tmpfs /tmp:exec nura "${init[@]}"
+          sleep 5
+          docker exec nura touch /throwaway
+          docker cp . nura:/home/tester/dotfiles-Alpine
+          docker exec nura chown -R tester /home/tester/dotfiles-Alpine
+          if [ "$INIT" = systemd ]; then
+            docker exec nura systemctl is-system-running --wait || true
+            docker exec nura loginctl enable-linger tester
+          fi
+
+      - name: Install and check, as an ordinary user
+        run: |
+          uid="$(docker exec nura id -u tester)"
+          docker exec -u tester -e HOME=/home/tester -e USER=tester -e XDG_RUNTIME_DIR="/run/user/$uid" \
+            nura bash /home/tester/dotfiles-Alpine/test/nura/user.sh "$INIT"

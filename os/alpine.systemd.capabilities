@@ -1,0 +1,32 @@
+# os/alpine.systemd.capabilities — the declaration for an Alpine-family box booted with systemd.
+# ──────────────────────────────────────────────────────────────────────────────
+# Alpine itself is always OpenRC. Nura (postmarketOS until 26.12) is Alpine underneath, and
+# some of its images boot systemd. This is IDENTICAL to os/alpine.capabilities except
+# the scheduler. A declaration is data and cannot probe, so bootstrap.sh ::
+# bootstrap_wire_pre_loader picks: it links this one when /run/systemd/system exists. The
+# reasoning for every other key lives in the OpenRC file. Edit BOTH; test/check-flavors.sh
+# fails when anything but the scheduler differs.
+# Validate with:  core/scripts/check-capabilities.sh os/alpine.systemd.capabilities
+#
+# A `#` INSIDE A VALUE IS NOT A COMMENT — the reader keeps it. Notes go above.
+
+# ── package-manager verbs ──
+PKG_REFRESH=doas apk update
+PKG_UPGRADE=doas apk upgrade
+PKG_INSTALL=doas apk add
+PKG_REMOVE=doas apk del
+PKG_SEARCH=apk search
+PKG_OWNS=apk info --who-owns
+PKG_COUNT_PENDING=apk list -u
+
+# ── what --packages must not nag about ──
+PKG_UNLISTED_TOOLS=apk
+
+# ── scheduler: THE ONE DIFFERENCE ──
+# A user timer runs the daily job. Nothing runs cron on these images, so the cron
+# declaration would schedule nothing.
+SCHEDULER=systemd
+SCHEDULER_UNIT_DIR=~/.config/systemd/user
+
+# ── how `up` applies ──
+PKG_UPGRADE_PRE=doas apk update

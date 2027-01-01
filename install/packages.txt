@@ -26,6 +26,9 @@ tmux
 # ── privilege + shell tooling ─────────────────────────────────
 doas           # Alpine's default privilege tool (sudo's lean cousin)
 shadow         # provides chsh/usermod so bootstrap can set zsh as login shell
+busybox-suid   # makes busybox's crontab work for an ordinary user ("crontab: must be suid to
+               # work properly" without it), which is how maint-install schedules the daily
+               # job here. A bare Nura and a container do not have it.
 
 # ── modern CLI core (community repo) ──────────────────────────
 eza            # ls

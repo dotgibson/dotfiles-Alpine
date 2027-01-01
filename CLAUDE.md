@@ -25,6 +25,10 @@ What belongs **here** is only the OS-native layer: the `apk` package list, clipb
 ## Where things are
 
 - `os/alpine.zsh` — clipboard + package-manager aliases for Alpine
+- `os/alpine.capabilities`, `os/alpine.systemd.capabilities` — the OpenRC and systemd
+  declarations; only Nura (postmarketOS until 26.12, accepted through `ID_LIKE=alpine`) boots
+  systemd. `bootstrap.sh` links the one matching the running init, `test/check-flavors.sh`
+  holds them to one difference, and `nura.yml` does a real install of both editions
 - `os/alpine.conf`, `os/alpine.gitconfig` — tmux + git OS overlays
 - `install/packages.txt` — Alpine package names
 - `zsh/zshenv.zsh` — `~/.zshenv` shim exporting `ZDOTDIR`; silences Alpine's
