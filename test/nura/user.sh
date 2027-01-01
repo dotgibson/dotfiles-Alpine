@@ -22,7 +22,8 @@ section "bootstrap"
 ./bootstrap.sh --strict || bad "bootstrap exited $?"
 section "bootstrap again changes nothing"
 if ./bootstrap.sh --strict >/tmp/second.log 2>&1; then ok "second run"; else bad "second run: $(tail -n 30 /tmp/second.log)"; fi
-if grep -E 'cargo build|go install|linked:' /tmp/second.log; then bad "the second run did something again"; fi
+# On systemd os.capabilities is relinked on every run: Core links the OpenRC one first.
+if grep -E 'cargo build|go install|linked:|relinking' /tmp/second.log | grep -v 'os\.capabilities'; then bad "the second run did something again"; fi
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/go/bin:$PATH"
 
 section "tools"

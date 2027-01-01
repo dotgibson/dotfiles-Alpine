@@ -905,7 +905,8 @@ bootstrap_provision() {
 bootstrap_wire_pre_loader() {
   # blib_link_os_layer has just linked the OpenRC declaration, which schedules the daily job
   # with cron. A systemd box has timers instead, so relink the declaration that asks for one.
-  if ((IS_SYSTEMD)); then
+  # Only with the zsh group, like the link it replaces.
+  if ((IS_SYSTEMD)) && blib_want zsh; then
     blib_link "$DOTFILES/os/alpine.systemd.capabilities" "$CONFIG/zsh/os.capabilities"
   fi
 }
