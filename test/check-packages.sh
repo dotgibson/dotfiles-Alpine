@@ -28,14 +28,14 @@
 #
 # It did not always. The floors used to be enforced nowhere, on a stated rationale worth
 # recording because it was correct at the time: this gate ran against whatever branch the
-# box tracked, and CI pinned exactly one — alpine:3.24, the newest supported branch, where
-# every floor is already met. A floor check there would have gone green while v3.21,
+# box tracked, and CI pinned exactly one — the newest supported branch, where
+# every floor is already met. A floor check there would have gone green while
 # v3.22 and v3.23 boxes stayed broken. That is the blind spot Core's PORTING-MATRIX
 # footnote 33 names: a check sampling only the newest lane reports every lane healthy.
 # Green would have meant less than silence.
 #
 # The fix was not to weaken the check but to stop sampling one lane —
-# .github/workflows/packages.yml now runs this across v3.21…edge. Three tiers, because a
+# .github/workflows/packages.yml now runs this across every supported branch and edge. Three tiers, because a
 # gate that cannot distinguish them is the useless kind:
 #
 #   • an unexpected name absence          → FAIL (exit 2). Real drift.
@@ -57,7 +57,7 @@
 #                             restatement cannot silently drift.
 #
 # RUN IT WHERE THE ANSWER IS TRUE. Availability is a property of the apk repositories on
-# the box, so v3.21 and edge disagree by design (gron, yazi and friends landed in
+# the box, so v3.22 and edge disagree by design (gron, yazi and friends landed in
 # `community` on different branches — see install/packages.txt). Locally this is a smoke
 # test against whatever branch you track; the authoritative run is on a pinned Alpine.
 #
@@ -184,7 +184,7 @@ say "$manifest — ${#all_pkgs[@]} names"
 
 # Split by branch expectation. A name annotated `# since:vX.YY` is NOT required to
 # resolve on an older branch — that is the manifest describing reality, not drift, and
-# failing on it would make this gate permanently red on v3.21 for yazi and gron. They
+# failing on it would make this gate permanently red on v3.22 for gron. They
 # are still PROBED below, because a name appearing EARLIER than recorded is real news
 # (a backport, or a promotion out of `testing`) and the annotation should then be
 # corrected. News is reported; it is not a failure.

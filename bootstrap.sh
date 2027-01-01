@@ -389,8 +389,8 @@ _alpine_mise_runtimes() {
 # ── nvim-treesitter version floors (tree-sitter-cli AND neovim) ───────────────
 # nvim-treesitter (pinned to `main` in core/nvim) hard-requires tree-sitter-cli
 # >= 0.26.1. Alpine's `community` package IS the musl build, but it only CLEARS
-# that floor on v3.24 (0.26.7-r0) and edge (0.26.7-r1) — v3.21 ships 0.24.4-r0
-# and v3.22/v3.23 ship 0.25.10-r0. So on three of the four supported stable
+# that floor on v3.24 (0.26.7-r0), v3.25 and edge (0.27.1-r0); v3.22/v3.23 ship
+# 0.25.10-r0. So on two of the four supported stable
 # branches, `apk add tree-sitter-cli` succeeds and leaves the box BELOW the floor.
 #
 # That is why the cargo fallback below is version-guarded and not merely
@@ -716,7 +716,7 @@ bootstrap_provision() {
       blib_note_fail "yazi — cargo build failed; retry: cargo install --force --locked yazi-build"
   fi
   # tree-sitter is VERSION-guarded, not presence-guarded — see the floor helpers
-  # near the top of this file for why apk's own package is not enough on v3.21,
+  # near the top of this file for why apk's own package is not enough on
   # v3.22 or v3.23. Best-effort like its neighbours: a build hiccup must never
   # abort bootstrap, but it must not pass silently either.
   if ! _dotfiles_ts_meets_floor "$TREESITTER_FLOOR"; then
@@ -733,7 +733,7 @@ bootstrap_provision() {
   # neovim: the OTHER half of the nvim-treesitter requirement, and the half that had
   # no guard at all. The block above version-checks tree-sitter-cli for nvim-treesitter's
   # sake, then packages.txt installs a `neovim` that nvim-treesitter will not load on at
-  # all on v3.21 (0.10.4), v3.22 (0.11.1) and v3.23 (0.11.7) — the dependency was
+  # all on v3.22 (0.11.1) and v3.23 (0.11.7) — the dependency was
   # checked, the thing it is a dependency OF was not (dotfiles-Alpine#170).
   #
   # Warn-only, deliberately: there is no cargo or musl-safe prebuilt fallback to offer.
@@ -743,7 +743,7 @@ bootstrap_provision() {
   # the operator choose. The one thing this must NOT do is stay silent, which is exactly
   # the failure mode the tree-sitter guard above exists to prevent.
   if ! _dotfiles_nvim_meets_floor "$NEOVIM_FLOOR"; then
-    blib_warn "neovim is absent or below nvim-treesitter's >=$NEOVIM_FLOOR floor (v3.21/v3.22/v3.23 ship 0.10.x-0.11.x) — nvim-treesitter will not load. Fix: move this box to v3.24+ or edge, or install a newer nvim (mise use -g neovim@0.12)"
+    blib_warn "neovim is absent or below nvim-treesitter's >=$NEOVIM_FLOOR floor (v3.22/v3.23 ship 0.11.x) — nvim-treesitter will not load. Fix: move this box to v3.24+ or edge, or install a newer nvim (mise use -g neovim@0.12)"
   fi
   # tealdeer (tldr): `testing`-only on Alpine (never in `community`), so not in
   # packages.txt — build from source via cargo. Presence-guarded on the `tldr`
@@ -756,7 +756,7 @@ bootstrap_provision() {
   # viddy (watch replacement; Core aliases watch->viddy, HAVE_VIDDY-guarded) now ships
   # in `community` (packages.txt) — apk installs it first; this cargo build is the
   # fallback. On musl it compiles the musl target (static, musl-safe), presence-guarded.
-  # Note apk's viddy is the pre-rewrite Go 0.4.0 on every branch (v3.21 through edge),
+  # Note apk's viddy is the pre-rewrite Go 0.4.0 on every branch (v3.22 through edge),
   # not upstream's Rust 1.x — and since this guard checks presence only, the Rust build
   # never runs once apk has installed it. Harmless: Core uses only `watch`->`viddy`.
   if ! command -v viddy >/dev/null && [[ ! -x "$HOME/.cargo/bin/viddy" ]] && command -v cargo >/dev/null; then

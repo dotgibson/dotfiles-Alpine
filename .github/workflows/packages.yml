@@ -3,13 +3,13 @@
 #
 # WHY A FOURTH WORKFLOW, when test.yml already runs test/check-packages.sh:
 #
-# test.yml runs the suite once, in a digest-pinned alpine:3.24 container. That is right
+# test.yml runs the suite once, in one digest-pinned container. That is right
 # for the branch-independent checks (check-root-probe.sh) and actively misleading for
 # this one. Package availability and version floors are properties of the apk repositories
 # on a PARTICULAR branch, and Alpine carries four supported stable branches plus edge,
-# each frozen at what it released with. v3.24 is the branch where everything is newest:
+# each frozen at what it released with. The newest branch is where everything is newest:
 # every name resolves and every `# min:` floor is met. A single-lane run therefore reports
-# the whole fleet healthy while v3.21, v3.22 and v3.23 boxes carry a neovim and a
+# the whole fleet healthy while v3.22 and v3.23 boxes carry a neovim and a
 # tree-sitter-cli that nvim-treesitter will not load on.
 #
 # That is the exact blind spot Core's PORTING-MATRIX footnote 33 names — a check that
@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: ["3.21", "3.22", "3.23", "3.24", "edge"]
+        branch: ["3.22", "3.23", "3.24", "3.25", "edge"]
     container:
       image: alpine:${{ matrix.branch }}
     steps:
@@ -68,7 +68,7 @@ jobs:
       # needs `git` in the container to clone, the script is `#!/usr/bin/env bash` and
       # busybox is not bash, and `apk update` is load-bearing because `apk add --simulate`
       # resolves against the LOCAL index — a base image ships none, so skipping it would
-      # report every name unresolved and turn a real signal into a false red on all 73.
+      # report every name unresolved and turn a real signal into a false red on all of them.
       - name: Prep the container
         run: |
           apk add --no-cache bash make git && apk update

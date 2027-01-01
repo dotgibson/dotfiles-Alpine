@@ -3,8 +3,8 @@
 # Most modern tools live in the `community` repo — make sure it's enabled in
 # /etc/apk/repositories (it is by default on Alpine 3.x + edge).
 # `community` is supported only until the NEXT stable release; `main` for ~2 years. Per
-# alpinelinux.org/releases (checked 2026-09-13) only v3.24 is listed main+community —
-# v3.21, v3.22 and v3.23 are main-only. 43 of the 73 names below live in `community`,
+# alpinelinux.org/releases (checked 2026-12-14) only v3.25 is listed main+community —
+# v3.22, v3.23 and v3.24 are main-only. More than half the names below live in `community`,
 # so on those three branches they still INSTALL (every name resolves there — see the
 # per-branch matrix in .github/workflows/packages.yml) but receive no security updates.
 # That is Alpine policy, not naming drift (dotfiles-Alpine#188).
@@ -49,20 +49,19 @@ atuin          # shell history (in Alpine repos — no installer needed)
 # presence-guarded; tree-sitter-cli is the exception and is version-guarded, because:
 #
 # The community tree-sitter-cli IS the musl build on every branch, but it only CLEARS
-# nvim-treesitter's >=0.26.1 floor on v3.24 (0.26.7-r0) and edge (0.26.7-r1). v3.21 ships
-# 0.24.4-r0 and v3.22/v3.23 ship 0.25.10-r0 — all three BELOW the floor. Keep the name
-# listed anyway: it resolves on all five branches and is the right build on the two where
-# it clears. The version guard is what covers the three older branches — a presence guard
+# nvim-treesitter's >=0.26.1 floor on v3.24 (0.26.7-r0), v3.25 and edge (0.27.1-r0).
+# v3.22/v3.23 ship 0.25.10-r0, BELOW the floor. Keep the name
+# listed anyway: it resolves on all five branches and is the right build on the three where
+# it clears. The version guard is what covers the two older branches — a presence guard
 # would see apk's 0.25.10, skip the build, and leave the box below the floor in silence.
 # The floor's authoritative VALUE lives in one place — TREESITTER_FLOOR in bootstrap.sh.
 # The `# min:` below restates it so the per-branch gate and Core's generated matrix can
 # both read it; test/check-packages.sh asserts the two agree, so the copy cannot drift.
 starship       # prompt (musl build in community; official installer kept as fallback)
-yazi           # since:v3.22 — file manager (community; cargo build kept as fallback). In
-               # `community` only since v3.22 — NOT on v3.21 (supported to 2026-11-01), where this
-               # name is the one that aborts the bulk `apk add` (see the retry note below)
+yazi           # since:v3.22 — file manager (community; cargo build kept as fallback). Not on
+               # v3.21, which ended 2026-11-01
 tree-sitter-cli  # min:0.26.1 — nvim parser CLI (see note above). Clears the floor only on
-               # v3.24 (0.26.7-r0) and edge; v3.21/v3.22/v3.23 resolve but sit below it.
+               # v3.24, v3.25 and edge; v3.22/v3.23 resolve but sit below it.
 viddy          # watch replacement (Core aliases watch->viddy, HAVE_VIDDY-guarded)
 
 # ── modern CLI extras (core-doctor parity; community repo) ─────
@@ -80,12 +79,12 @@ viddy          # watch replacement (Core aliases watch->viddy, HAVE_VIDDY-guarde
 # if it hasn't landed) is skipped per-package, never fatal.
 dust           # du (dust)
 procs          # ps
-gron           # since:v3.23 — greppable JSON. In `community` only since v3.23 — NOT on v3.21 or v3.22
-               # (supported to 2026-11-01 / 2027-05-01). Not a rename and not a drop: it
-               # was promoted from `testing` later, so leave the name alone. On those two
-               # branches gron (and yazi) fail the bulk `apk add`, and apk_install() falls
+gron           # since:v3.23 — greppable JSON. In `community` only since v3.23 — NOT on v3.22
+               # (supported to 2027-05-01). Not a rename and not a drop: it
+               # was promoted from `testing` later, so leave the name alone. There
+               # gron fails the bulk `apk add`, and apk_install() falls
                # back to the per-package loop for every name — noisy every run, never
-               # fatal (bootstrap.sh skips per package). Verified 2026-08-21.
+               # fatal (bootstrap.sh skips per package). Verified 2026-12-14.
 gum            # shell-script UI toolkit (charm)
 xh             # HTTPie-style HTTP client
 doggo          # dig / DNS client (in community — no go install needed)
@@ -107,8 +106,8 @@ ast-grep       # AST-aware structural search/rewrite (`ast-grep`) — probed int
 # ── editor + git workflow ─────────────────────────────────────
 neovim         # min:0.12.0 — nvim-treesitter (core/nvim, pinned to `main`) will not load
                # below this. apk resolves `neovim` on every branch but only CLEARS the
-               # floor on two: v3.21 0.10.4, v3.22 0.11.1, v3.23 0.11.7 are all below it;
-               # v3.24 (0.12.2) and edge are above. Same shape as tree-sitter-cli below,
+               # floor on three: v3.22 0.11.1 and v3.23 0.11.7 are below it;
+               # v3.24, v3.25 and edge (0.12.2) are above. Same shape as tree-sitter-cli below,
                # and the two are one requirement — see bootstrap.sh's NEOVIM_FLOOR, which
                # WARNS on a short box rather than failing: unlike Debian/Gentoo there is
                # no lever here (no newer branch without moving the box, and upstream's
