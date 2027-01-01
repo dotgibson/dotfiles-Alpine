@@ -111,7 +111,7 @@ No new languages — this layer is shell and package config over
 
 ### Prerequisites
 
-An Alpine box, **Git**, and **`bash`**. A fresh Alpine ships only busybox `ash`,
+An Alpine box (or [Nura](#nura-postmarketos), which was postmarketOS), **Git**, and **`bash`**. A fresh Alpine ships only busybox `ash`,
 but `bootstrap.sh` is a bash script — install it first with `apk add bash` (or
 `doas apk add bash`), or the script won't exec. Also enable the **`community`**
 repo in `/etc/apk/repositories` — most of the modern stack lives there. Everything
@@ -151,6 +151,15 @@ disk fits the lean set; `all` wants ~4 GiB free after the apk packages are in.
 Without the flag, bootstrap lists what is missing; run `mise install` whenever you're ready.
 Existing real files are moved aside as `<name>.pre-dotfiles.<epoch>` before
 anything is linked over them — nothing is overwritten in place.
+
+### Nura (postmarketOS)
+
+Nura, called postmarketOS until release 26.12, is Alpine underneath, so the same commands
+work there. Two things differ, and `bootstrap.sh` handles both: a new Nura starts with
+`sudo` and no `doas` (bootstrap uses `sudo`, and installs `doas` beside it), and some of
+its images boot systemd, where the daily job runs from a user timer instead of cron.
+CI does a full install on Nura 26.12 in both editions, x86_64, in a container. It has not
+been tried on a phone or tablet, and `--desktop` has not been tried on Nura at all.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
