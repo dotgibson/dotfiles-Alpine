@@ -25,7 +25,7 @@ jobs:
   test:
     uses: dotgibson/dotfiles-core/.github/workflows/bootstrap-test.yml@v7
     with:
-      image: alpine:3.24
+      image: alpine:3.25
       # `&& apk update` is for packages-check, and it is load-bearing there. That job
       # resolves ~70 names with `apk info`, which reads the LOCAL package index — and
       # `apk add --no-cache` deliberately leaves none behind. Without the update the
@@ -45,7 +45,7 @@ jobs:
       # anywhere. A green run means provision() ran and RETURNED, and wire_links still
       # happened after it — not that provisioning works: nothing is really installed.
       provision_stub: true
-      # Resolve every name in install/packages.txt against the real v3.24 repos, without
+      # Resolve every name in install/packages.txt against the real v3.25 repos, without
       # downloading or installing anything. This is the blind spot provision_stub cannot
       # cover: it stubs the package managers, so a WRONG PACKAGE NAME is invisible to it.
       #
